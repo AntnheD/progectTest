@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(USER)
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Pharmacy {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  address   String
+  phone     String?
+  latitude  Float
+  longitude Float
+  isVerified Boolean @default(false)
+  drugs     Drug[]
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DeliveryMan {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String
+  vehicleType String? // Bike, Car, Scooter
+  isAvailable Boolean @default(true)
+  latitude  Float?
+  longitude Float?
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Drug {
+  id          Int      @id @default(autoincrement())
+  name        String
+  brand       String
+  description String?
+  price       Float
+  quantity    Int
+  pharmacyId  Int
+  pharmacy    Pharmacy @relation(fields: [pharmacyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+  pharmacyId    Int
+  pharmacy      Pharmacy @relation(fields: [pharmacyId], references: [id])
+  deliveryManId Int?
+  deliveryMan   DeliveryMan? @relation(fields: [deliveryManId], references: [id])
+  status        OrderStatus @default(PENDING)
+  totalAmount   Float
+  prescriptionUrl String? // URL to the uploaded prescription image
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
