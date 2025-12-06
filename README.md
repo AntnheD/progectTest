@@ -69,6 +69,19 @@ med-connect-monorepo/
 
 ## Workflow Description
 
+```mermaid
+graph TD
+    User[User] -->|Upload Prescription| OCR[OCR Service]
+    OCR -->|Extract Text| App[App Logic]
+    App -->|Search Drug| DB[(Database)]
+    DB -->|Return Pharmacies| Map[Map Interface]
+    User -->|Select Pharmacy| Order[Place Order]
+    Order -->|Notify| Pharm[Pharmacy Portal]
+    Pharm -->|Prepare| Delivery[Delivery Service]
+    Delivery -->|Assign| Driver[Delivery Man]
+    Driver -->|Deliver| User
+```
+
 1.  **User Registration/Login**:
     *   Users, Pharmacies, and Delivery personnel register via specific forms.
     *   JWT tokens are issued upon login with role-based claims.
